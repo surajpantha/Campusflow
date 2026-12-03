@@ -7,6 +7,8 @@ from .views import (
     CourseAccessViewSet,
     CourseMaterialViewSet,
     CourseMaterialDownloadView,
+    CourseAssignmentViewSet,
+SubmissionViewSet,
 )
 
 router = DefaultRouter()
@@ -56,4 +58,55 @@ urlpatterns = router.urls + [
     CourseMaterialDownloadView.as_view(),
     name="course-material-download",
 ),
+    # Course assignments: list and create
+    path(
+        "courses/<int:course_pk>/assignments/",
+        CourseAssignmentViewSet.as_view({
+            "get": "list",
+            "post": "create",
+        }),
+        name="course-assignment-list",
+    ),
+
+    # Course assignment: retrieve, update and delete
+    path(
+        "courses/<int:course_pk>/assignments/<int:pk>/",
+        CourseAssignmentViewSet.as_view({
+            "get": "retrieve",
+            "patch": "partial_update",
+            "put": "update",
+            "delete": "destroy",
+        }),
+        name="course-assignment-detail",
+    ),
+
+    # Submissions: list and create
+    path(
+        "courses/<int:course_pk>/assignments/<int:assignment_pk>/submissions/",
+        SubmissionViewSet.as_view({
+            "get": "list",
+            "post": "create",
+        }),
+        name="course-submission-list",
+    ),
+
+    # Individual submission: retrieve and update
+    path(
+        "courses/<int:course_pk>/assignments/<int:assignment_pk>/submissions/<int:pk>/",
+        SubmissionViewSet.as_view({
+            "get": "retrieve",
+            "patch": "partial_update",
+            "put": "update",
+        }),
+        name="course-submission-detail",
+    ),
+
+    # Teacher grading endpoint
+    path(
+        "courses/<int:course_pk>/assignments/<int:assignment_pk>/submissions/<int:pk>/grade/",
+        SubmissionViewSet.as_view({
+            "patch": "grade",
+        }),
+        name="course-submission-grade",
+    ),
 ]

@@ -65,13 +65,13 @@ function CourseDetail() {
 
         try {
             const { blob, filename } = await api.download(
-                `/courses/${courseId}/materials/${materials.id}/download/`
+                `/courses/${courseId}/materials/${material.id}/download/`
             );
 
 
             objectUrl = URL.createObjectURL(blob);
 
-            const link = objectUrl;
+            const link = document.createElement("a");
             link.href = objectUrl;
             link.download = filename;
 

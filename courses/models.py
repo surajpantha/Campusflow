@@ -5,6 +5,7 @@ from django.db import models
 from django.conf import settings
 
 
+
 class Course(models.Model):
     title = models.CharField(max_length=200)
 
@@ -78,3 +79,94 @@ class CourseMaterial(models.Model):
 
     def __str__(self):
         return f"{self.title}--{self.course.title}"
+
+
+class CourseAssignment(models.Model):
+    course=models.ForeignKey(
+        'courses.Course',
+        on_delete=models.CASCADE,
+        related_name="assignments",
+    )
+
+    title=models.CharField(max_length=200)
+    description=models.TextField()
+
+    # Exact deadline including time
+    due_at=models.DateTimeField()
+
+    # Optional refrence material provided by the teacher
+
+    attachment=models.FileField(
+        upload_to="course_assignments/%Y/%m/",
+        blank=True,
+        null=True,
+    )
+
+    max_score=models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=100.00,
+    )
+
+    allow_late_submissions=models.BooleanField(default=False)
+    is_published=models.BooleanField(default=False)
+
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering=["due_at"]
+
+    def __str__(self):
+        return f"{self.title}- {self.course.title}"
+
+
+class Submission(models.Model):
+    assignment=models.ForeignKey(
+        CourseAssignment,
+        on_delete=models.CASCADE,
+        related_name="submissions",
+    )
+
+    student=models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="course_submissions",
+    )
+
+    text_response=models.TextField(blank=True)
+
+    file=models.FileField(
+        upload_to="course_submissions/%Y/%m/",
+        blank=True,
+        null=True,
+
+    )
+
+    submitted_at=models.DateTimeField(auto_now_add=True)
+
+    # A submission is initially ungraded.
+
+    score=models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+
+    feedback=models.TextField(blank=True)
+    graded_at=models.DateTimeField(null=True,blank=True)
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints=[
+            models.UniqueConstraint(
+                fields=["assignment","student"],
+                name="unique_student_assignment_submission",
+            )
+        ]
+        ordering=["-submitted_at"]
+
+    def __str__(self):
+        return f"{self.student.username} - {self.assignment.title}"
